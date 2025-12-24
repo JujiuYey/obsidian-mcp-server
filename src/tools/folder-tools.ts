@@ -1,6 +1,6 @@
-import { VaultManager } from '../services/vault-manager.js';
-import { NoteParser } from '../services/note-parser.js';
-import { Folder } from '../types/obsidian.js';
+import { VaultManager } from '../services/vault-manager.ts';
+import { NoteParser } from '../services/note-parser.ts';
+import { Folder } from '../types/obsidian.ts';
 
 export function createFolderTools(vaultManager: VaultManager, noteParser: NoteParser) {
   return {

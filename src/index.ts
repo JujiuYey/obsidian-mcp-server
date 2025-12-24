@@ -1,14 +1,14 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema, ListResourcesRequestSchema, ReadResourceRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { VaultManager } from './services/vault-manager.js';
-import { NoteParser } from './services/note-parser.js';
-import { SearchEngine } from './services/search-engine.js';
-import { TagManager } from './services/tag-manager.js';
-import { createNoteTools } from './tools/note-tools.js';
-import { createSearchTools } from './tools/search-tools.js';
-import { createFolderTools } from './tools/folder-tools.js';
-import { createTagTools } from './tools/tag-tools.js';
+import { VaultManager } from './services/vault-manager';
+import { NoteParser } from './services/note-parser';
+import { SearchEngine } from './services/search-engine';
+import { TagManager } from './services/tag-manager';
+import { createNoteTools } from './tools/note-tools';
+import { createSearchTools } from './tools/search-tools';
+import { createFolderTools } from './tools/folder-tools';
+import { createTagTools } from './tools/tag-tools';
 
 const vaultManager = new VaultManager();
 const noteParser = new NoteParser();

@@ -1,7 +1,7 @@
 import * as fs from 'fs-extra';
 import * as path from 'path';
 import fg from 'fast-glob';
-import { VaultConfig, Folder, Note } from '../types/obsidian.js';
+import { VaultConfig, Folder, Note } from '../types/obsidian';
 
 const glob = fg;
 

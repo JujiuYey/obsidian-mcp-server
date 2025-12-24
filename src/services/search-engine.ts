@@ -1,5 +1,5 @@
 import Fuse from 'fuse.js';
-import { Note, SearchResult, SearchOptions, SearchMatch } from '../types/obsidian.js';
+import { Note, SearchResult, SearchOptions, SearchMatch } from '../types/obsidian';
 
 interface FuseSearchResult {
   item: Note;

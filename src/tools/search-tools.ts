@@ -1,8 +1,8 @@
-import { SearchEngine } from '../services/search-engine.js';
-import { TagManager } from '../services/tag-manager.js';
-import { VaultManager } from '../services/vault-manager.js';
-import { NoteParser } from '../services/note-parser.js';
-import { Note, SearchOptions } from '../types/obsidian.js';
+import { SearchEngine } from '../services/search-engine';
+import { TagManager } from '../services/tag-manager';
+import { VaultManager } from '../services/vault-manager';
+import { NoteParser } from '../services/note-parser';
+import { Note, SearchOptions } from '../types/obsidian';
 
 interface SearchNotesOptions {
   query: string;

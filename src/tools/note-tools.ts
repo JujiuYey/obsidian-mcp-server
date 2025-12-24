@@ -1,6 +1,6 @@
-import { VaultManager } from '../services/vault-manager.js';
-import { NoteParser } from '../services/note-parser.js';
-import { Note, CreateNoteOptions, UpdateNoteOptions } from '../types/obsidian.js';
+import { VaultManager } from '../services/vault-manager';
+import { NoteParser } from '../services/note-parser';
+import { Note, CreateNoteOptions, UpdateNoteOptions } from '../types/obsidian';
 
 export function createNoteTools(vaultManager: VaultManager, noteParser: NoteParser) {
   return {

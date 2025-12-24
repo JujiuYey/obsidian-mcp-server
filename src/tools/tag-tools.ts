@@ -1,7 +1,7 @@
-import { TagManager } from '../services/tag-manager.js';
-import { VaultManager } from '../services/vault-manager.js';
-import { NoteParser } from '../services/note-parser.js';
-import { Note } from '../types/obsidian.js';
+import { TagManager } from '../services/tag-manager.ts';
+import { VaultManager } from '../services/vault-manager.ts';
+import { NoteParser } from '../services/note-parser.ts';
+import { Note } from '../types/obsidian.ts';
 
 export function createTagTools(tagManager: TagManager, vaultManager: VaultManager, noteParser: NoteParser) {
   const refreshTags = async (): Promise<void> => {
