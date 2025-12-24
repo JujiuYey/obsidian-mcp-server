@@ -1,9 +1,9 @@
-import * as fs from 'fs-extra';
 import * as path from 'path';
 import fg from 'fast-glob';
 import { VaultConfig, Folder, Note } from '../types/obsidian';
 
 const glob = fg;
+import { promises as fsPromises, existsSync } from 'fs';
 
 export class VaultManager {
   private config: VaultConfig;
@@ -24,9 +24,9 @@ export class VaultManager {
   }
 
   async initialize(): Promise<void> {
-    const exists = await fs.pathExists(this.vaultPath);
+    const exists = await this.pathExists(this.vaultPath);
     if (!exists) {
-      await fs.ensureDir(this.vaultPath);
+      await fsPromises.mkdir(this.vaultPath, { recursive: true });
     }
   }
 
@@ -35,7 +35,7 @@ export class VaultManager {
   }
 
   async validateVault(): Promise<boolean> {
-    return await fs.pathExists(this.vaultPath);
+    return await this.pathExists(this.vaultPath);
   }
 
   async getAllNotes(): Promise<string[]> {
@@ -66,7 +66,7 @@ export class VaultManager {
       throw new Error('Access denied: path outside vault');
     }
 
-    return await fs.readFile(fullPath, 'utf-8');
+    return await fsPromises.readFile(fullPath, { encoding: 'utf-8' });
   }
 
   async writeNoteContent(notePath: string, content: string): Promise<void> {
@@ -78,8 +78,8 @@ export class VaultManager {
       throw new Error('Access denied: path outside vault');
     }
 
-    await fs.ensureDir(path.dirname(fullPath));
-    await fs.writeFile(fullPath, content, 'utf-8');
+    await fsPromises.mkdir(path.dirname(fullPath), { recursive: true });
+    await fsPromises.writeFile(fullPath, content, 'utf-8');
   }
 
   async createNote(filePath: string, content: string): Promise<void> {
@@ -91,8 +91,8 @@ export class VaultManager {
       throw new Error('Access denied: path outside vault');
     }
 
-    await fs.ensureDir(path.dirname(fullPath));
-    await fs.writeFile(fullPath, content, 'utf-8');
+    await fsPromises.mkdir(path.dirname(fullPath), { recursive: true });
+    await fsPromises.writeFile(fullPath, content, 'utf-8');
   }
 
   async deleteNote(notePath: string): Promise<void> {
@@ -104,7 +104,7 @@ export class VaultManager {
       throw new Error('Access denied: path outside vault');
     }
 
-    await fs.remove(fullPath);
+    await this.removePath(fullPath);
   }
 
   async moveNote(fromPath: string, toPath: string): Promise<void> {
@@ -115,8 +115,8 @@ export class VaultManager {
       throw new Error('Access denied: path outside vault');
     }
 
-    await fs.ensureDir(path.dirname(fullToPath));
-    await fs.move(fullFromPath, fullToPath);
+    await fsPromises.mkdir(path.dirname(fullToPath), { recursive: true });
+    await fsPromises.rename(fullFromPath, fullToPath);
   }
 
   async copyNote(fromPath: string, toPath: string): Promise<void> {
@@ -127,14 +127,19 @@ export class VaultManager {
       throw new Error('Access denied: path outside vault');
     }
 
-    await fs.ensureDir(path.dirname(fullToPath));
-    await fs.copy(fullFromPath, fullToPath);
+    await fsPromises.mkdir(path.dirname(fullToPath), { recursive: true });
+    await this.copyFile(fullFromPath, fullToPath);
+  }
+
+  private async copyFile(src: string, dest: string): Promise<void> {
+    const content = await fsPromises.readFile(src, { encoding: 'utf-8' });
+    await fsPromises.writeFile(dest, content, 'utf-8');
   }
 
   async getAllFolders(): Promise<Folder[]> {
     const folders: Map<string, Folder> = new Map();
     
-    const entries = await fs.readdir(this.vaultPath, { withFileTypes: true });
+    const entries = await fsPromises.readdir(this.vaultPath, { withFileTypes: true });
     
     for (const entry of entries) {
       if (entry.isDirectory() && !this.config.ignoredFolders.includes(entry.name)) {
@@ -155,7 +160,7 @@ export class VaultManager {
       notes: []
     };
 
-    const items = await fs.readdir(fullPath, { withFileTypes: true });
+    const items = await fsPromises.readdir(fullPath, { withFileTypes: true });
     const subfolders: string[] = [];
     const notes: string[] = [];
 
@@ -191,7 +196,7 @@ export class VaultManager {
       throw new Error('Access denied: path outside vault');
     }
 
-    await fs.ensureDir(fullPath);
+    await fsPromises.mkdir(fullPath, { recursive: true });
   }
 
   async deleteFolder(folderPath: string): Promise<void> {
@@ -203,7 +208,25 @@ export class VaultManager {
       throw new Error('Access denied: path outside vault');
     }
 
-    await fs.remove(fullPath);
+    await this.removePath(fullPath);
+  }
+
+  private async removePath(filePath: string): Promise<void> {
+    const stat = await fsPromises.stat(filePath);
+    if (stat.isDirectory()) {
+      const entries = await fsPromises.readdir(filePath, { withFileTypes: true });
+      for (const entry of entries) {
+        const childPath = path.join(filePath, entry.name);
+        if (entry.isDirectory()) {
+          await this.removePath(childPath);
+        } else {
+          await fsPromises.unlink(childPath);
+        }
+      }
+      await fsPromises.rmdir(filePath);
+    } else {
+      await fsPromises.unlink(filePath);
+    }
   }
 
   getRelativePath(absolutePath: string): string {
@@ -221,13 +244,22 @@ export class VaultManager {
     const fullPath = path.isAbsolute(notePath)
       ? notePath
       : path.join(this.vaultPath, notePath);
-    return fs.pathExists(fullPath);
+    return this.pathExists(fullPath);
   }
 
   folderExists(folderPath: string): Promise<boolean> {
     const fullPath = path.isAbsolute(folderPath)
       ? folderPath
       : path.join(this.vaultPath, folderPath);
-    return fs.pathExists(fullPath);
+    return this.pathExists(fullPath);
+  }
+
+  private async pathExists(filePath: string): Promise<boolean> {
+    try {
+      await fsPromises.access(filePath);
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
