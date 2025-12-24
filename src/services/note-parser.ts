@@ -1,6 +1,6 @@
 import matter from 'gray-matter';
 import * as path from 'path';
-import { Note, NoteMetadata } from '../types/obsidian.ts';
+import { Note, NoteMetadata } from '../types/obsidian';
 
 export class NoteParser {
   private linkPattern = /\[\[([^[\]]+)\]\]/g;

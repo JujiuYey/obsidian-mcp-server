@@ -46,7 +46,7 @@ The server requires your Obsidian vault path. You can set it in multiple ways:
 
 **Option A: Temporary (current terminal only)**
 ```bash
-export VAULT_PATH="/Users/yourname/Documents/Obsidian Vault"
+export OBSIDIAN_VAULT_PATH="/Users/yourname/Documents/Obsidian Vault"
 ```
 
 **Option B: Permanent (add to shell profile)**
@@ -68,7 +68,7 @@ Create or edit `~/Library/Application Support/Claude/claude_desktop_config.json`
       "command": "node",
       "args": ["/absolute/path/to/obsidian-mcp-server/build/index.js"],
       "env": {
-        "VAULT_PATH": "/Users/yourname/Documents/Obsidian Vault"
+        "OBSIDIAN_VAULT_PATH": "/Users/yourname/Documents/Obsidian Vault"
       }
     }
   }
@@ -259,7 +259,7 @@ pnpm build
 
 **方式 A：临时设置（仅当前终端有效）**
 ```bash
-export VAULT_PATH="/Users/您的用户名/Documents/Obsidian Vault"
+export OBSIDIAN_VAULT_PATH="/Users/您的用户名/Documents/Obsidian Vault"
 ```
 
 **方式 B：永久设置（添加到 shell 配置文件）**
@@ -281,7 +281,7 @@ source ~/.zshrc
       "command": "node",
       "args": ["/绝对路径/to/obsidian-mcp-server/build/index.js"],
       "env": {
-        "VAULT_PATH": "/Users/您的用户名/Documents/Obsidian Vault"
+        "OBSIDIAN_VAULT_PATH": "/Users/您的用户名/Documents/Obsidian Vault"
       }
     }
   }
@@ -401,7 +401,7 @@ pnpm lint
 
 #### 搜索结果为空
 
-1. 验证 `VAULT_PATH` 指向正确的文件夹
+1. 验证 `OBSIDIAN_VAULT_PATH` 指向正确的文件夹
 2. 检查您的保险库是否包含 `.md` 文件
 3. 确保路径是绝对的，不是相对路径或使用 `~`
 

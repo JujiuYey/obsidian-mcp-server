@@ -1,4 +1,4 @@
-import { Note, Tag } from '../types/obsidian.ts';
+import { Note, Tag } from '../types/obsidian';
 
 export class TagManager {
   private notes: Map<string, Note> = new Map();
