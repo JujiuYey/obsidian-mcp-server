@@ -15,7 +15,8 @@
     "fs-extra": "^11.1.0",
     "fuse.js": "^7.0.0",
     "gray-matter": "^4.0.3",
-    "marked": "^9.0.0"
+    "marked": "^9.0.0",
+    "zod": "^4.2.1"
   },
   "devDependencies": {
     "@types/fs-extra": "^11.0.1",
