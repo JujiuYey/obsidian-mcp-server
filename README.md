@@ -21,7 +21,7 @@ Obsidian MCP Server is a Model Context Protocol (MCP) server that enables AI ass
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - pnpm (recommended) or npm
 - An Obsidian vault
 
@@ -45,13 +45,15 @@ pnpm build
 The server requires your Obsidian vault path. You can set it in multiple ways:
 
 **Option A: Temporary (current terminal only)**
+
 ```bash
 export OBSIDIAN_VAULT_PATH="/Users/yourname/Documents/Obsidian Vault"
 ```
 
 **Option B: Permanent (add to shell profile)**
+
 ```bash
-echo 'export VAULT_PATH="/Users/yourname/Documents/Obsidian Vault"' >> ~/.zshrc
+echo 'export OBSIDIAN_VAULT_PATH="/Users/yourname/Documents/Obsidian Vault"' >> ~/.zshrc
 source ~/.zshrc
 ```
 
@@ -66,7 +68,7 @@ Create or edit `~/Library/Application Support/Claude/claude_desktop_config.json`
   "mcpServers": {
     "obsidian": {
       "command": "node",
-      "args": ["/absolute/path/to/obsidian-mcp-server/build/index.js"],
+      "args": ["/absolute/path/to/obsidian-mcp-server/dist/index.js"],
       "env": {
         "OBSIDIAN_VAULT_PATH": "/Users/yourname/Documents/Obsidian Vault"
       }
@@ -84,49 +86,60 @@ Create or edit `~/Library/Application Support/Claude/claude_desktop_config.json`
 3. Add a new MCP server with:
    - Name: `obsidian`
    - Command: `node`
-   - Args: `/absolute/path/to/obsidian-mcp-server/build/index.js`
-   - Env: `VAULT_PATH=/Users/yourname/Documents/Obsidian Vault`
+   - Args: `/absolute/path/to/obsidian-mcp-server/dist/index.js`
+   - Env: `OBSIDIAN_VAULT_PATH=/Users/yourname/Documents/Obsidian Vault`
+
+##### Cline MCP
+
+1. Open Cline Settings
+2. Navigate to MCP section
+3. Add a new MCP server:
+   - Name: `obsidian`
+   - Command: `node`
+   - Args: `/absolute/path/to/obsidian-mcp-server/dist/index.js`
+   - Env: `OBSIDIAN_VAULT_PATH=/Users/yourname/Documents/Obsidian Vault`
 
 ##### Other MCP Clients
 
 Configure with these parameters:
+
 - **Command**: `node`
-- **Args**: `/absolute/path/to/obsidian-mcp-server/build/index.js`
-- **Env**: `VAULT_PATH=/absolute/path/to/your/vault`
+- **Args**: `/absolute/path/to/obsidian-mcp-server/dist/index.js`
+- **Env**: `OBSIDIAN_VAULT_PATH=/absolute/path/to/your/vault`
 
 ### Available Tools
 
 #### Note Tools
 
-| Tool | Description |
-|------|-------------|
-| `create_note` | Create a new note |
-| `read_note` | Read note content and metadata |
+| Tool          | Description                     |
+| ------------- | ------------------------------- |
+| `create_note` | Create a new note               |
+| `read_note`   | Read note content and metadata  |
 | `update_note` | Update note content or metadata |
-| `delete_note` | Delete a note |
-| `list_notes` | List notes with pagination |
+| `delete_note` | Delete a note                   |
+| `list_notes`  | List notes with pagination      |
 
 #### Search Tools
 
-| Tool | Description |
-|------|-------------|
-| `search_notes` | Full-text search across notes |
-| `search_notes_by_tag` | Search notes by tag |
+| Tool                  | Description                   |
+| --------------------- | ----------------------------- |
+| `search_notes`        | Full-text search across notes |
+| `search_notes_by_tag` | Search notes by tag           |
 
 #### Folder Tools
 
-| Tool | Description |
-|------|-------------|
-| `list_folders` | List vault folder structure |
-| `create_folder` | Create a new folder |
-| `delete_folder` | Delete a folder |
+| Tool            | Description                 |
+| --------------- | --------------------------- |
+| `list_folders`  | List vault folder structure |
+| `create_folder` | Create a new folder         |
+| `delete_folder` | Delete a folder             |
 
 #### Tag Tools
 
-| Tool | Description |
-|------|-------------|
-| `list_tags` | List all tags in the vault |
-| `get_note_tags` | Get tags for a specific note |
+| Tool                  | Description                   |
+| --------------------- | ----------------------------- |
+| `list_tags`           | List all tags in the vault    |
+| `get_note_tags`       | Get tags for a specific note  |
 | `search_notes_by_tag` | Find notes with specific tags |
 
 ### Usage Examples
@@ -163,34 +176,72 @@ pnpm lint
 
 ### Troubleshooting
 
-#### Tools not appearing in Claude
+#### "fs.readFile is not a function" or similar filesystem errors
+
+This error typically occurs when the `fs-extra` module fails to load properly. The solution is to:
+
+1. Clean and reinstall dependencies:
+
+   ```bash
+   rm -rf node_modules pnpm-lock.yaml
+   pnpm install
+   pnpm build
+   ```
+
+2. Ensure you're using the compiled JavaScript in the `dist/` directory, not the TypeScript source files.
+
+#### Tools not appearing in Claude/Cursor/Cline
 
 1. **Check if server starts correctly**:
+
    ```bash
    cd /path/to/obsidian-mcp-server
-   VAULT_PATH=/your/vault/path pnpm start
+   OBSIDIAN_VAULT_PATH=/your/vault/path pnpm start
    ```
+
    The server should run without errors and keep running.
 
 2. **Verify configuration file path**:
+
    ```bash
    cat ~/Library/Application\ Support/Claude/claude_desktop_config.json
    ```
+
    Ensure the path is absolute and correct.
 
-3. **Check path permissions**: Ensure the user running Claude has read access to your vault.
+3. **Check path permissions**: Ensure the user running the MCP client has read/write access to your vault.
 
-4. **Restart Claude Desktop** completely after configuration changes.
+4. **Restart MCP client completely** after configuration changes.
+
+5. **Check output directory**: The server uses `dist/` directory (not `build/`):
+   ```bash
+   ls /path/to/obsidian-mcp-server/dist/
+   ```
 
 #### "Unknown tool" errors
 
-Make sure the tool name is exactly as documented. Tool names are case-sensitive.
+1. Make sure the tool name is exactly as documented. Tool names are case-sensitive.
+2. Check that the server started successfully without errors.
+3. Verify the correct `dist/index.js` file is being used.
 
 #### Empty search results
 
-1. Verify `VAULT_PATH` points to the correct folder
+1. Verify `OBSIDIAN_VAULT_PATH` points to the correct folder
 2. Check that your vault contains `.md` files
 3. Ensure the path is absolute, not relative or using `~`
+4. Check that notes are in the expected location (not in `.obsidian` or `node_modules`)
+
+#### Server starts but tools don't work
+
+1. Check if there are errors in the server output
+2. Verify environment variable is set correctly:
+   ```bash
+   echo $OBSIDIAN_VAULT_PATH
+   ```
+3. Try running the server manually to see error messages:
+   ```bash
+   OBSIDIAN_VAULT_PATH="/Users/yourname/Documents/Obsidian Vault" node dist/index.js
+   ```
 
 ### Project Structure
 
@@ -201,16 +252,16 @@ obsidian-mcp-server/
 │   ├── types/
 │   │   └── obsidian.ts       # TypeScript type definitions
 │   ├── services/
-│   │   ├── vault-manager.ts  # Vault management
-│   │   ├── note-parser.ts    # Note parsing
-│   │   ├── search-engine.ts  # Search engine
+│   │   ├── vault-manager.ts  # Vault management (file system operations)
+│   │   ├── note-parser.ts    # Note parsing (frontmatter, links)
+│   │   ├── search-engine.ts  # Search engine (Fuse.js integration)
 │   │   └── tag-manager.ts    # Tag management
 │   └── tools/
 │       ├── note-tools.ts     # Note operation tools
 │       ├── search-tools.ts   # Search tools
 │       ├── folder-tools.ts   # Folder management tools
 │       └── tag-tools.ts      # Tag operation tools
-├── build/                    # Compiled JavaScript
+├── dist/                     # Compiled JavaScript (TypeScript output)
 ├── package.json
 └── tsconfig.json
 ```
@@ -258,13 +309,15 @@ pnpm build
 服务器需要您的 Obsidian 保险库路径。您可以通过多种方式设置：
 
 **方式 A：临时设置（仅当前终端有效）**
+
 ```bash
 export OBSIDIAN_VAULT_PATH="/Users/您的用户名/Documents/Obsidian Vault"
 ```
 
 **方式 B：永久设置（添加到 shell 配置文件）**
+
 ```bash
-echo 'export VAULT_PATH="/Users/您的用户名/Documents/Obsidian Vault"' >> ~/.zshrc
+echo 'export OBSIDIAN_VAULT_PATH="/Users/您的用户名/Documents/Obsidian Vault"' >> ~/.zshrc
 source ~/.zshrc
 ```
 
@@ -279,7 +332,7 @@ source ~/.zshrc
   "mcpServers": {
     "obsidian": {
       "command": "node",
-      "args": ["/绝对路径/to/obsidian-mcp-server/build/index.js"],
+      "args": ["/绝对路径/to/obsidian-mcp-server/dist/index.js"],
       "env": {
         "OBSIDIAN_VAULT_PATH": "/Users/您的用户名/Documents/Obsidian Vault"
       }
@@ -297,49 +350,60 @@ source ~/.zshrc
 3. 添加新的 MCP 服务器：
    - 名称：`obsidian`
    - 命令：`node`
-   - 参数：`/绝对路径/to/obsidian-mcp-server/build/index.js`
-   - 环境变量：`VAULT_PATH=/Users/您的用户名/Documents/Obsidian Vault`
+   - 参数：`/绝对路径/to/obsidian-mcp-server/dist/index.js`
+   - 环境变量：`OBSIDIAN_VAULT_PATH=/Users/您的用户名/Documents/Obsidian Vault`
+
+##### Cline MCP
+
+1. 打开 Cline 设置
+2. 进入 MCP 部分
+3. 添加新的 MCP 服务器：
+   - 名称：`obsidian`
+   - 命令：`node`
+   - 参数：`/绝对路径/to/obsidian-mcp-server/dist/index.js`
+   - 环境变量：`OBSIDIAN_VAULT_PATH=/Users/您的用户名/Documents/Obsidian Vault`
 
 ##### 其他 MCP 客户端
 
 使用以下参数配置：
+
 - **命令**：`node`
-- **参数**：`/绝对路径/to/obsidian-mcp-server/build/index.js`
-- **环境变量**：`VAULT_PATH=/绝对路径/to/您的保险库`
+- **参数**：`/绝对路径/to/obsidian-mcp-server/dist/index.js`
+- **环境变量**：`OBSIDIAN_VAULT_PATH=/绝对路径/to/您的保险库`
 
 ### 可用工具
 
 #### 笔记工具
 
-| 工具 | 描述 |
-|------|------|
-| `create_note` | 创建新笔记 |
-| `read_note` | 读取笔记内容和元数据 |
+| 工具          | 描述                 |
+| ------------- | -------------------- |
+| `create_note` | 创建新笔记           |
+| `read_note`   | 读取笔记内容和元数据 |
 | `update_note` | 更新笔记内容或元数据 |
-| `delete_note` | 删除笔记 |
-| `list_notes` | 列出笔记（支持分页） |
+| `delete_note` | 删除笔记             |
+| `list_notes`  | 列出笔记（支持分页） |
 
 #### 搜索工具
 
-| 工具 | 描述 |
-|------|------|
-| `search_notes` | 全文本搜索笔记 |
+| 工具                  | 描述           |
+| --------------------- | -------------- |
+| `search_notes`        | 全文本搜索笔记 |
 | `search_notes_by_tag` | 按标签搜索笔记 |
 
 #### 文件夹工具
 
-| 工具 | 描述 |
-|------|------|
-| `list_folders` | 列出保险库文件夹结构 |
-| `create_folder` | 创建新文件夹 |
-| `delete_folder` | 删除文件夹 |
+| 工具            | 描述                 |
+| --------------- | -------------------- |
+| `list_folders`  | 列出保险库文件夹结构 |
+| `create_folder` | 创建新文件夹         |
+| `delete_folder` | 删除文件夹           |
 
 #### 标签工具
 
-| 工具 | 描述 |
-|------|------|
-| `list_tags` | 列出保险库中的所有标签 |
-| `get_note_tags` | 获取特定笔记的标签 |
+| 工具                  | 描述                   |
+| --------------------- | ---------------------- |
+| `list_tags`           | 列出保险库中的所有标签 |
+| `get_note_tags`       | 获取特定笔记的标签     |
 | `search_notes_by_tag` | 查找包含特定标签的笔记 |
 
 ### 使用示例
@@ -376,34 +440,72 @@ pnpm lint
 
 ### 常见问题排查
 
-#### 工具没有出现在 Claude 中
+#### "fs.readFile is not a function" 或类似的文件系统错误
+
+此错误通常发生在 `fs-extra` 模块无法正确加载时。解决方案：
+
+1. 清理并重新安装依赖：
+
+   ```bash
+   rm -rf node_modules pnpm-lock.yaml
+   pnpm install
+   pnpm build
+   ```
+
+2. 确保使用 `dist/` 目录中的编译后 JavaScript 文件，而非 TypeScript 源文件。
+
+#### 工具没有出现在 Claude/Cursor/Cline 中
 
 1. **检查服务器是否正确启动**：
+
    ```bash
    cd /path/to/obsidian-mcp-server
-   VAULT_PATH=/您的/保险库/路径 pnpm start
+   OBSIDIAN_VAULT_PATH=/您的/保险库/路径 pnpm start
    ```
+
    服务器应该正常运行且保持运行状态。
 
 2. **验证配置文件路径**：
+
    ```bash
    cat ~/Library/Application\ Support/Claude/claude_desktop_config.json
    ```
+
    确保路径是绝对且正确的。
 
-3. **检查路径权限**：确保运行 Claude 的用户对您的保险库有读取权限。
+3. **检查路径权限**：确保运行 MCP 客户端的用户对您的保险库有读写权限。
 
-4. **完全重启 Claude Desktop**：配置更改后需要完全重启。
+4. **完全重启 MCP 客户端**：配置更改后需要完全重启。
+
+5. **检查输出目录**：服务器使用 `dist/` 目录（而非 `build/`）：
+   ```bash
+   ls /path/to/obsidian-mcp-server/dist/
+   ```
 
 #### "Unknown tool" 错误
 
-确保工具名称与文档中完全一致。工具名称区分大小写。
+1. 确保工具名称与文档中完全一致。工具名称区分大小写。
+2. 检查服务器是否成功启动且没有错误。
+3. 验证使用的是正确的 `dist/index.js` 文件。
 
 #### 搜索结果为空
 
 1. 验证 `OBSIDIAN_VAULT_PATH` 指向正确的文件夹
 2. 检查您的保险库是否包含 `.md` 文件
 3. 确保路径是绝对的，不是相对路径或使用 `~`
+4. 检查笔记是否在预期位置（不在 `.obsidian` 或 `node_modules` 中）
+
+#### 服务器启动但工具无法工作
+
+1. 检查服务器输出中是否有错误
+2. 验证环境变量设置正确：
+   ```bash
+   echo $OBSIDIAN_VAULT_PATH
+   ```
+3. 尝试手动运行服务器查看错误信息：
+   ```bash
+   OBSIDIAN_VAULT_PATH="/Users/您的用户名/Documents/Obsidian Vault" node dist/index.js
+   ```
 
 ### 项目结构
 
@@ -414,16 +516,16 @@ obsidian-mcp-server/
 │   ├── types/
 │   │   └── obsidian.ts       # TypeScript 类型定义
 │   ├── services/
-│   │   ├── vault-manager.ts  # 保险库管理
-│   │   ├── note-parser.ts    # 笔记解析
-│   │   ├── search-engine.ts  # 搜索引擎
+│   │   ├── vault-manager.ts  # 保险库管理（文件系统操作）
+│   │   ├── note-parser.ts    # 笔记解析（frontmatter、链接）
+│   │   ├── search-engine.ts  # 搜索引擎（Fuse.js 集成）
 │   │   └── tag-manager.ts    # 标签管理
 │   └── tools/
 │       ├── note-tools.ts     # 笔记操作工具
 │       ├── search-tools.ts   # 搜索工具
 │       ├── folder-tools.ts   # 文件夹管理工具
 │       └── tag-tools.ts      # 标签操作工具
-├── build/                    # 编译后的 JavaScript
+├── dist/                     # 编译后的 JavaScript（TypeScript 输出）
 ├── package.json
 └── tsconfig.json
 ```
